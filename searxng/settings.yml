@@ -1,0 +1,14 @@
+# Only the differences from the image defaults.
+use_default_settings: true
+server:
+  limiter: false          # local, single user
+  image_proxy: false
+  public_instance: false
+search:
+  safe_search: 0
+  autocomplete: ""
+  formats:
+    - html
+    - json                # required by the research tool
+outgoing:
+  request_timeout: 8.0

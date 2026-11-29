@@ -1,0 +1,19 @@
+# Private SearXNG for the research tool. Reachable only from this machine.
+name: deep-research
+services:
+  searxng:
+    image: searxng/searxng:2026.11.29-254cb8159@sha256:ed612bcab7f48e67f0bb70c8aa0b9a8741cc2fa5d3b1ec21ad220441d7187c3f
+    ports:
+      - "127.0.0.1:8888:8080"
+    volumes:
+      - ./settings.yml:/etc/searxng/settings.yml:ro
+      - cache:/var/cache/searxng
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?run scripts/start-searxng.sh}
+      FORCE_OWNERSHIP: "false"
+    mem_limit: 512m
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+volumes:
+  cache:
