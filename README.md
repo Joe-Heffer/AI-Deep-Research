@@ -77,6 +77,7 @@ uv run research bench --profile day
 uv run research bench --profile deep -- --n-gpu-layers 20     # try extra server flags
 uv run research eval-queue --profile day && uv run research worker --once
 uv run research eval-score
+uv run research eval-judge -p day     # does the model catch unsupported claims?
 ```
 
 ## Layout

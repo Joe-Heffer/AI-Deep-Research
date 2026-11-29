@@ -2,6 +2,7 @@
 
 import ctypes
 import os
+import re
 import secrets
 import shutil
 import signal
@@ -32,6 +33,8 @@ def available_gb() -> float:
                 total += int(line.split()[1]) * 1024
     drm = "/sys/class/drm"
     for card in os.listdir(drm) if os.path.isdir(drm) else []:
+        if not re.fullmatch(r"card\d+", card):  # renderD* would count the same GPU twice
+            continue
         try:
             with open(f"{drm}/{card}/device/mem_info_vram_total") as f_total:
                 vram = int(f_total.read())

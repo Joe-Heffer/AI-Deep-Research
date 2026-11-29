@@ -206,6 +206,20 @@ def eval_queue(
         typer.echo(f"queued job {job_id} ({question['id']})")
 
 
+@app.command("eval-judge")
+def eval_judge(profile: Annotated[str, typer.Option("--profile", "-p")] = "day"):
+    """Test how well a profile's model checks claims."""
+    lock = acquire_lock()
+    if lock is None:
+        fail("stop the worker first (systemctl --user stop research-worker)")
+    try:
+        typer.echo(json.dumps(evals.judge(profile), indent=2))
+    except RuntimeError as exc:
+        fail(str(exc))
+    finally:
+        lock.close()
+
+
 @app.command("eval-score")
 def eval_score():
     """Score finished evaluation jobs."""

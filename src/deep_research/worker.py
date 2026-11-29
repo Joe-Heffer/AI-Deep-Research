@@ -1,7 +1,6 @@
 """Background worker: picks queued jobs, runs llama-server for them, handles retries."""
 
 import fcntl
-import os
 import shutil
 import signal
 import subprocess
@@ -61,19 +60,18 @@ class Inhibitor:
     def __enter__(self):
         self.process = None
         if shutil.which("systemd-inhibit"):
+            # `cat` exits when our end of the pipe closes, even if the worker is killed.
             self.process = subprocess.Popen(
                 ["systemd-inhibit", "--what=sleep", "--who=deep-research",
-                 "--why=Research job running", "sleep", "infinity"],
-                start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                 "--why=Research job running", "cat"],
+                stdin=subprocess.PIPE, start_new_session=True,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             )
         return self
 
     def __exit__(self, *exc):
         if self.process:
-            try:
-                os.killpg(self.process.pid, signal.SIGTERM)
-            except ProcessLookupError:
-                pass
+            self.process.stdin.close()
             self.process.wait()
 
 

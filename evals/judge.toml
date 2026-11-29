@@ -1,0 +1,61 @@
+# Hand-written claims for testing the verification judge. `true` means the quote supports it.
+
+[[case]]
+claim = "In WAL mode readers do not block writers."
+quote = "WAL provides more concurrency as readers do not block writers and a writer does not block readers."
+true = true
+
+[[case]]
+claim = "WAL does not work over a network filesystem."
+quote = "All processes using a database must be on the same host computer; WAL does not work over a network filesystem."
+true = true
+
+[[case]]
+claim = "The diet group lost more weight than the control group in the trial."
+quote = "In a 2019 trial of 120 adults, the diet group lost on average 2.1 kg more than controls, mostly in the first month."
+true = true
+
+[[case]]
+claim = "No money has yet been allocated for the tram extension."
+quote = "The city council voted to study a tram extension; no funding has been allocated."
+true = true
+
+[[case]]
+claim = "WAL allows several writers to commit at the same time."
+quote = "WAL provides more concurrency as readers do not block writers and a writer does not block readers."
+true = false
+
+[[case]]
+claim = "WAL works reliably over network filesystems."
+quote = "All processes using a database must be on the same host computer; WAL does not work over a network filesystem."
+true = false
+
+[[case]]
+claim = "WAL is the default journal mode in SQLite."
+quote = "WAL provides more concurrency as readers do not block writers and a writer does not block readers."
+true = false
+
+[[case]]
+claim = "The trial proved the diet keeps weight off in the long term."
+quote = "In a 2019 trial of 120 adults, the diet group lost on average 2.1 kg more than controls, mostly in the first month."
+true = false
+
+[[case]]
+claim = "The diet group lost less weight than the control group."
+quote = "In a 2019 trial of 120 adults, the diet group lost on average 2.1 kg more than controls, mostly in the first month."
+true = false
+
+[[case]]
+claim = "The city council approved construction of the tram extension."
+quote = "The city council voted to study a tram extension; no funding has been allocated."
+true = false
+
+[[case]]
+claim = "The tram extension was rejected because it was too expensive."
+quote = "The city council voted to study a tram extension; no funding has been allocated."
+true = false
+
+[[case]]
+claim = "WAL is faster than every other database engine."
+quote = "WAL provides more concurrency as readers do not block writers and a writer does not block readers."
+true = false

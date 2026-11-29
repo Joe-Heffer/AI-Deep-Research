@@ -1,4 +1,5 @@
 import secrets
+import time
 from collections.abc import Callable
 from datetime import date
 from string import Template
@@ -54,12 +55,16 @@ class Context:
         self.db.update(self.job["id"], stage=name)
 
     def ask(self, template: str, model: type[T], max_tokens: int = 2048, **values) -> T:
-        tag = secrets.token_hex(4)
-        cleaned = {
-            k: str(v).replace("</source", "< /source") for k, v in values.items()
-        }
-        cleaned.update(tag=tag, date=date.fromtimestamp(self.job["created"]).isoformat())
-        prompts = ROOT / "prompts"
-        system = Template((prompts / "system.txt").read_text()).substitute(cleaned)
-        user = Template((prompts / f"{template}.txt").read_text()).substitute(cleaned)
-        return self.llm.json(system, user, model, max_tokens)
+        return ask(self.llm, self.job["created"], template, model, max_tokens, **values)
+
+
+def ask(llm, created: float, template: str, model: type[T], max_tokens: int = 2048,
+        **values) -> T:
+    """Fill a prompt template, fencing untrusted text, and parse the model's reply."""
+    tag = secrets.token_hex(4)
+    cleaned = {k: str(v).replace("</source", "< /source") for k, v in values.items()}
+    cleaned.update(tag=tag, date=date.fromtimestamp(created or time.time()).isoformat())
+    prompts = ROOT / "prompts"
+    system = Template((prompts / "system.txt").read_text()).substitute(cleaned)
+    user = Template((prompts / f"{template}.txt").read_text()).substitute(cleaned)
+    return llm.json(system, user, model, max_tokens)
