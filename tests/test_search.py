@@ -60,3 +60,18 @@ def test_unreachable_searxng_raises():
     searcher.client = client(handler)
     with pytest.raises(SearchUnavailable):
         searcher.search("q", 5)
+
+
+def test_no_results_is_not_an_error_just_because_a_side_source_failed(monkeypatch):
+    def handler(request):
+        if request.url.host == "api.openalex.org":
+            return httpx.Response(429)
+        if request.url.host == "export.arxiv.org":
+            return httpx.Response(200, text='<feed xmlns="http://www.w3.org/2005/Atom"/>')
+        return json_response({"results": []})
+
+    monkeypatch.setattr("deep_research.search.arxiv._last", float("-inf"))
+    searcher = Searcher(CFG, academic=True)
+    searcher.client = client(handler)
+    results, warnings = searcher.search("q words", 5)
+    assert results == [] and "OpenAlex" in warnings[0]

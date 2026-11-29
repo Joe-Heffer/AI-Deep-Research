@@ -159,3 +159,10 @@ def test_window_across_midnight():
     at = lambda h: datetime(2026, 1, 1, h)  # noqa: E731
     assert in_window("23:00-08:00", at(23)) and in_window("23:00-08:00", at(3))
     assert not in_window("23:00-08:00", at(12))
+
+
+def test_progress_resets_retry_count(db):
+    job_id = start(db)
+    db.update(job_id, attempts=5)
+    context(db, job_id, FakeLLM()).step("anything", lambda: 1)
+    assert db.job(job_id)["attempts"] == 0

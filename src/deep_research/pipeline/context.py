@@ -44,7 +44,10 @@ class Context:
     def step(self, key: str, fn: Callable[[], Any]) -> Any:
         def guarded():
             self.check()
-            return fn()
+            result = fn()
+            # Progress was made, so earlier temporary errors no longer count against the job.
+            self.db.update(self.job["id"], attempts=0)
+            return result
 
         return self.db.step(self.job["id"], key, guarded)
 
