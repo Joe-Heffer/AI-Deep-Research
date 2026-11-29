@@ -1,0 +1,17 @@
+[Unit]
+Description=Deep research worker (local LLM)
+After=network-online.target research-searxng.service
+Wants=research-searxng.service
+
+[Service]
+ExecStart="@REPO@/.venv/bin/research" worker
+WorkingDirectory=@REPO@
+Restart=on-failure
+RestartSec=60
+CPUWeight=20
+IOWeight=20
+# If memory runs out, sacrifice this service before the desktop.
+OOMScoreAdjust=500
+
+[Install]
+WantedBy=default.target

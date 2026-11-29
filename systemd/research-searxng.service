@@ -1,0 +1,14 @@
+[Unit]
+Description=SearXNG for deep research
+After=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Also wakes Docker if it is only socket-activated.
+ExecStart="@REPO@/scripts/start-searxng.sh"
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=default.target
