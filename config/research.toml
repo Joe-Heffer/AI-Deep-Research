@@ -1,0 +1,76 @@
+[server]
+port = 8090
+startup_timeout = 900   # seconds to wait for the model to load
+read_timeout = 3600     # max silence from the model (prompt processing can be slow)
+
+[search]
+searxng_url = "http://127.0.0.1:8888"
+academic = true         # also query arXiv and OpenAlex
+# Cloud search APIs, tried only when SearXNG returns fewer than `fallback_below`
+# results AND the matching key is set in .env. Set to [] to disable outright.
+fallback = ["brave", "tavily"]
+fallback_below = 3
+
+[schedule]
+window = "23:00-08:00"  # when `windowed` profiles may run (unless --now)
+
+[profiles.day]
+model = "qwen35-9b"
+ctx = 16384
+thinking = false
+windowed = false
+nice = 15
+min_free_gb = 7.5       # RAM available + free VRAM needed before loading
+server_args = ["--cache-type-k", "q8_0", "--cache-type-v", "q8_0", "--threads", "6"]
+
+[profiles.deep]
+model = "gemma4-26b"
+ctx = 16384
+thinking = false
+windowed = true
+nice = 5
+min_free_gb = 16.0
+server_args = ["--cache-type-k", "q8_0", "--cache-type-v", "q8_0", "--threads", "6"]
+
+[profiles.deep-alt]
+model = "qwen36-35b"
+ctx = 16384
+thinking = false
+windowed = true
+nice = 5
+min_free_gb = 17.5
+server_args = ["--cache-type-k", "q8_0", "--cache-type-v", "q8_0", "--threads", "6"]
+
+# Effort presets (`research new --budget NAME`). Copied into the job when it is created.
+[budgets.quick]
+subquestions = 2
+queries = 1
+results = 6
+pages_per_query = 2
+max_pages = 4
+chunks_per_page = 2
+rounds = 1
+evidence_per_section = 12
+max_hours = 2.0
+
+[budgets.standard]
+subquestions = 4
+queries = 2
+results = 8
+pages_per_query = 3
+max_pages = 30
+chunks_per_page = 3
+rounds = 2
+evidence_per_section = 20
+max_hours = 8.0
+
+[budgets.thorough]
+subquestions = 6
+queries = 3
+results = 10
+pages_per_query = 4
+max_pages = 80
+chunks_per_page = 4
+rounds = 3
+evidence_per_section = 28
+max_hours = 24.0

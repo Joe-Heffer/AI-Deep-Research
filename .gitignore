@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.env
+searxng/.env
+reports/
+*.db
+*.db-*
+*.gguf
+*.part
+.claude/settings.local.json

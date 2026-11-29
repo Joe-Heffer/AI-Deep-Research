@@ -1,0 +1,30 @@
+# Pinned downloads. Revision + sha256 are taken from the Hugging Face API (2026-11-29).
+
+[llama_cpp]
+tag = "b12844"
+url = "https://github.com/ggml-org/llama.cpp/releases/download/b12844/llama-b12844-bin-ubuntu-vulkan-x64.tar.gz"
+sha256 = "e5b2a641b37a56e5963d0954ed8d48765327f5f2d36205524835889a418a90fe"
+
+[models.qwen35-9b]
+repo = "unsloth/Qwen3.5-9B-GGUF"
+revision = "3885219b6810b007914f3a7950a8d1b469d598a5"
+file = "Qwen3.5-9B-Q4_K_M.gguf"
+size = 5680522464
+sha256 = "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+license = "apache-2.0"
+
+[models.gemma4-26b]
+repo = "unsloth/gemma-4-26B-A4B-it-GGUF"
+revision = "c099eb48e663fd284577b04978a94ffccb261841"
+file = "gemma-4-26B-A4B-it-UD-IQ4_XS.gguf"
+size = 13597177568
+sha256 = "babd1e389d386352f71600765d37390f7dc993fbfad6725caccf996ffe34aecf"
+license = "apache-2.0"
+
+[models.qwen36-35b]
+repo = "unsloth/Qwen3.6-35B-A3B-GGUF"
+revision = "a483e9e6cbd595906af30beda3187c2663a1118c"
+file = "Qwen3.6-35B-A3B-UD-Q3_K_S.gguf"
+size = 15359196128
+sha256 = "212ccdf37d416167ce8dcd7e3a59bcd45b30ac7531822a1e7bb79bfbacb2d1aa"
+license = "apache-2.0"
