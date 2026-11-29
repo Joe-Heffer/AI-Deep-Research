@@ -1,0 +1,8 @@
+These claims are not fully supported by their quotes.
+
+<source-$tag>
+$claims
+</source-$tag>
+
+Rewrite each one so that it says only what its quotes support. Keep it one sentence, with no
+evidence IDs or links. If nothing in a claim is supported, return an empty string for it.

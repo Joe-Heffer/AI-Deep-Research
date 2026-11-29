@@ -1,0 +1,21 @@
+# Questions with stable, checkable answers. `expect` strings should appear in the report body.
+
+[[question]]
+id = "wal"
+text = "How does SQLite's write-ahead logging differ from its rollback journal, and what are its limitations?"
+expect = ["checkpoint", "reader", "network"]
+
+[[question]]
+id = "http3"
+text = "What transport protocol does HTTP/3 use and why was it chosen over TCP?"
+expect = ["QUIC", "UDP", "head-of-line"]
+
+[[question]]
+id = "jwst"
+text = "When was the James Webb Space Telescope launched, and where does it orbit?"
+expect = ["2021", "L2"]
+
+[[question]]
+id = "attention"
+text = "Which paper introduced the Transformer architecture, and what did it replace recurrence with?"
+expect = ["Attention Is All You Need", "2017", "self-attention"]

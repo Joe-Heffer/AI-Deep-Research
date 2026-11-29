@@ -1,0 +1,13 @@
+Research question: $question
+
+Evidence gathered so far, by sub-question:
+<source-$tag>
+$evidence
+</source-$tag>
+
+Identify important information that is still missing or contradictory. For each gap give the
+sub-question number, what is missing, and at most $queries NEW search queries that differ from
+these already used:
+$used
+
+If the evidence is sufficient, return an empty list of gaps.

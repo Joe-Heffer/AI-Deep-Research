@@ -1,0 +1,8 @@
+Plan research for this question:
+
+$question
+
+Break it into at most $subquestions focused sub-questions that together answer it.
+For each, write at most $queries short web search queries (keywords, not sentences).
+Use the current year in queries only if the question is about recent developments.
+Give the report a short title.

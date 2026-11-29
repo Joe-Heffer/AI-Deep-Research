@@ -1,0 +1,9 @@
+Research question: $question
+
+Checked findings, each followed by its evidence IDs:
+<source-$tag>
+$findings
+</source-$tag>
+
+Write a summary of three to six sentences that answers the research question directly.
+Use only these findings. Give each sentence the evidence IDs that support it.

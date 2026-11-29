@@ -1,0 +1,10 @@
+Check whether each claim is supported by its quotes. Judge only from the quotes.
+
+<source-$tag>
+$claims
+</source-$tag>
+
+For every claim number give a verdict:
+- "supported": the quotes state or directly imply everything in the claim.
+- "partial": the quotes support only some of it, or the claim is stronger than the quotes.
+- "unsupported": the quotes do not support it, or contradict it.

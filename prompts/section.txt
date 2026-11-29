@@ -1,0 +1,15 @@
+Research question: $question
+Write the report section that answers this sub-question: $subquestion
+
+Evidence (the only facts you may use):
+<source-$tag>
+$evidence
+</source-$tag>
+
+Rules:
+- One to three short paragraphs of plain prose, no lists or links.
+- Every sentence states something found in the evidence and lists the evidence IDs
+  (such as E3) that support it. Do not put the IDs inside the sentence text.
+- Do not add facts, numbers or dates from your own knowledge.
+- Where sources disagree or the evidence is weak, say so.
+- Give the section a short heading.

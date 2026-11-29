@@ -1,0 +1,12 @@
+Research question: $question
+Current sub-question: $subquestion
+
+<source-$tag>
+Title: $title
+$passages
+</source-$tag>
+
+Copy up to $limit quotes from the source that help answer the sub-question or the research
+question. Each quote must be copied exactly, character for character, one to three complete
+sentences long. For each quote, state in one short sentence what it shows.
+If nothing in the source is relevant, return an empty list.
