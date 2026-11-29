@@ -27,6 +27,18 @@ runs, which is why `min_free_gb` stays at 16.
 Auto-fit is kept: the hand-tuned gain is under 10%, and a fixed setting can fail when the
 desktop is already using more VRAM.
 
+## Whole jobs (`quick` budget, 4 pages)
+
+| Profile | Question | Model and network time |
+|---|---|---|
+| `day` | SQLite WAL (run interrupted and resumed) | about 3 min |
+| `day` | HTTP/3, run by the background service | about 3 min |
+| `deep` | HTTP/3 | about 9 min |
+
+`standard` reads up to 30 pages and `thorough` up to 80. Scaling from these runs suggests
+well under an hour on `day` and one to two hours on `deep` for `standard`, but neither
+budget has been timed.
+
 ## Claim checking (`research eval-judge`, 12 hand-written claims, one run)
 
 | Profile | False claims caught | True claims accepted |
