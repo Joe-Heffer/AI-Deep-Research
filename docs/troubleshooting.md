@@ -8,6 +8,7 @@ Model server output is in `~/.local/share/ai-deep-research/llama-server.log`.
 | Job stays `queued` | Is a worker running? `systemctl --user status research-worker`. Overnight profiles wait for the window; `research resume ID --now` overrides. |
 | "only X GB RAM+VRAM free" | Close applications (browsers especially), or use `--profile day`. The worker retries every 15 minutes. |
 | Search errors or CAPTCHAs | Shared VPN addresses are often challenged. `doctor` lists blocked engines. Wait, change VPN server yourself, or add a Brave/Tavily key to `.env`. |
+| "OpenAlex: HTTPStatusError" | Anonymous OpenAlex searches are rate limited at busy times. The job carries on without it. A free key in `.env` (`OPENALEX_API_KEY`) avoids this, but identifies you to OpenAlex. |
 | "SearXNG: ConnectError" | `scripts/start-searxng.sh`. If Docker is not started at boot: `sudo systemctl enable --now docker`. |
 | llama-server exits on startup | Read the log. Try fewer GPU layers: add `"--n-gpu-layers", "20"` to the profile's `server_args`. |
 | Vulkan crash on this Polaris GPU | A community guide for Windows suggests `GGML_VK_ALLOW_GRAPHICS_QUEUE=1`. It was not needed in testing here. |

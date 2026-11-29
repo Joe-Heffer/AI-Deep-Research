@@ -41,7 +41,7 @@ class Searcher:
                     break
         if not web and any(isinstance(e, SearchUnavailable) for e in errors):
             raise SearchUnavailable("; ".join(map(str, errors)))
-        lists = [web]
+        lists = [web[0::2], web[1::2]]  # twice as many web results as per academic source
         if self.academic:
             half = max(2, limit // 2)
             lists.append(self._try(lambda: arxiv.search(self.client, query, half), errors))
