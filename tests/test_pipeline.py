@@ -43,7 +43,7 @@ class FakeLLM:
                                   "point": "fake"}])
         if model is schemas.Section:
             return model(heading="Opening", paragraphs=[{"sentences": [
-                sentence("The bridge opened in 1932.", "E1"),
+                sentence("The bridge opened in 1932 [E1].", "E1"),
                 sentence("It cost 5000000 pounds.", "E1"),
                 sentence("Nobody cites this.", "E99")]}])
         if model is schemas.Summary:
@@ -85,7 +85,7 @@ def test_report_keeps_only_supported_claims(db):
     llm = FakeLLM()
     report = run_job(context(db, start(db), llm))
     answer = report.split("## Removed claims")[0]
-    assert "The bridge opened in 1932. [1](#ref-1)" in answer
+    assert "The bridge opened in 1932. [\\[1\\]](#ref-1)" in answer
     assert "5000000" not in answer and "5000000" in report
     assert "Nobody cites this" not in answer
     assert "evil.test" not in report

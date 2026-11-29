@@ -1,4 +1,12 @@
-from deep_research.text import canonical_url, chunk, find_quote, rank, sanitise
+from deep_research.text import (
+    canonical_url,
+    chunk,
+    figures,
+    find_quote,
+    rank,
+    sanitise,
+    strip_marks,
+)
 
 from .conftest import PAGE
 
@@ -52,3 +60,13 @@ def test_sanitise_removes_links_images_and_html():
                    "www.evil.test")
     assert "evil.test" not in out and "http" not in out
     assert "<img" not in out.replace("\\<", "")
+
+
+def test_figures_ignore_names_but_keep_quantities():
+    assert figures("HTTP/3, TLS 1.3, IPv6 and H2 appeared in 2021 at 5,000 sites") == {
+        "1.3", "2021", "5000"}
+    assert figures("pre-1990 costs rose 40% to $12") == {"1990", "40", "12"}
+
+
+def test_strip_marks():
+    assert strip_marks("It opened [E3]. Twice (E1, E2).") == "It opened. Twice."

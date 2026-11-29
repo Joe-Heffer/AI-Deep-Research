@@ -37,7 +37,7 @@ def render(job: dict, plan, summary: list[dict], sections: list[dict], research)
                 url = evidence[ident]["url"]
                 numbers.append(sources.setdefault(url, len(sources) + 1))
                 used.setdefault(url, set()).add(ident)
-            marks = "".join(f"[{n}](#ref-{n})" for n in sorted(set(numbers)))
+            marks = "".join(f"[\\[{n}\\]](#ref-{n})" for n in sorted(set(numbers)))
             out.append(f"{sanitise(claim['text'])} {marks}{FLAGS.get(claim['verdict'], '')}")
         return " ".join(out)
 

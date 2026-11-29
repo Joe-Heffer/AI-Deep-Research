@@ -1,6 +1,6 @@
 """Claim-level checking: rules in code first, then the model as judge."""
 
-from ..text import numbers
+from ..text import figures, numbers, strip_marks
 from .context import Context
 from .schemas import Rewrites, Sentence, Verdicts
 
@@ -12,7 +12,7 @@ def support_text(ids: list[str], evidence: dict[str, dict]) -> str:
 
 
 def missing_numbers(text: str, ids: list[str], evidence: dict[str, dict]) -> set[str]:
-    return numbers(text) - numbers(support_text(ids, evidence))
+    return figures(text) - numbers(support_text(ids, evidence))
 
 
 def render_claims(claims: list[dict], evidence: dict[str, dict]) -> str:
@@ -56,7 +56,7 @@ def verify(ctx: Context, sentences: list[Sentence], evidence: dict[str, dict],
         ids = list(dict.fromkeys(
             i.strip(" []") for i in sentence.evidence if i.strip(" []") in evidence
         ))
-        claims.append({"text": sentence.text.strip(), "evidence": ids, "original": "",
+        claims.append({"text": strip_marks(sentence.text), "evidence": ids, "original": "",
                        "verdict": "" if ids else "unsupported"})
     cited = [c for c in claims if c["evidence"] and c["text"]]
     for claim, verdict in zip(cited, judge(ctx, cited, evidence, f"{key}:judge"), strict=True):
@@ -73,7 +73,7 @@ def verify(ctx: Context, sentences: list[Sentence], evidence: dict[str, dict],
         for claim, text in zip(weak, ctx.step(f"{key}:rewrite", rewrite), strict=True):
             if text == "":
                 claim["verdict"] = "unsupported"
-            elif text and text != claim["text"]:
+            elif text and (text := strip_marks(text)) != claim["text"]:
                 claim["original"], claim["text"] = claim["text"], text
                 retry.append(claim)
         for claim, verdict in zip(retry, judge(ctx, retry, evidence, f"{key}:rejudge"),

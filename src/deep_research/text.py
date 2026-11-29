@@ -9,6 +9,9 @@ from rapidfuzz import fuzz
 
 WORD = re.compile(r"\w+")
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+# Digits that are part of a name (IPv6, H2, HTTP/3) are not factual figures.
+NAME_WITH_DIGITS = re.compile(r"\b[A-Za-z]+(?:/|-(?=\d\b))?\d+(?:\.\d+)*[A-Za-z]*\b")
+EVIDENCE_MARK = re.compile(r"\s*[\[(]\s*E\d+(?:\s*[,;]\s*E\d+)*\s*[\])]")
 NEGATIONS = {"no", "not", "never", "none", "nor", "cannot", "without", "neither"}
 TRANSLATE = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-", "−": "-"})
 MIN_QUOTE = 25
@@ -41,6 +44,16 @@ def normalise(text: str) -> str:
 
 def numbers(text: str) -> set[str]:
     return {n.replace(",", "") for n in NUMBER.findall(normalise(text))}
+
+
+def figures(text: str) -> set[str]:
+    """Numbers a claim asserts, ignoring digits inside names."""
+    return numbers(NAME_WITH_DIGITS.sub(" ", normalise(text)))
+
+
+def strip_marks(text: str) -> str:
+    """Remove evidence IDs that the model wrote into a sentence."""
+    return EVIDENCE_MARK.sub("", text).strip()
 
 
 def find_quote(quote: str, source: str, threshold: float = 92) -> str | None:
