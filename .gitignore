@@ -6,6 +6,9 @@ __pycache__/
 .env
 searxng/.env
 reports/
+/config/research.toml
+/config/models.toml
+CLAUDE.local.md
 *.db
 *.db-*
 *.gguf

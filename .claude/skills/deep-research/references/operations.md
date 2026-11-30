@@ -34,7 +34,7 @@ is `~/.local/share/ai-deep-research/llama-server.log`.
 | Many pages unread | Sites refuse the fetcher or need JavaScript. A new job with different queries may find other sources |
 | Computer sluggish | Offer to `pause` the job |
 
-A job keeps the budget it was created with. Changing `config/research.toml` does not alter it.
+A job keeps the budget it was created with. Changing the config files does not alter it.
 
 ## Ask the user first
 
@@ -46,5 +46,5 @@ A job keeps the budget it was created with. Changing `config/research.toml` does
   break half-finished jobs.
 - Downloading models (many GB).
 
-Use the CLI instead of writing to the job database. Port 8080 belongs to another project; the
-model server uses 8090 and SearXNG 8888. API keys go only in `.env`.
+Use the CLI instead of writing to the job database. By default the
+model server uses port 8090 and SearXNG 8888. API keys go only in `.env`.

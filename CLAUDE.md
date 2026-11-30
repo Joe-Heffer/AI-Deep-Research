@@ -1,6 +1,6 @@
 # Local deep research
 
-Resumable research pipeline on local models (llama.cpp Vulkan, RX 570 8 GB, 16 GB RAM).
+Resumable research pipeline on local models (llama.cpp Vulkan). Defaults target an 8 GB GPU and 16 GB RAM.
 
 ## Commands
 - `uv run pytest` and `uv run ruff check .` (no network or model needed)
@@ -18,4 +18,6 @@ Resumable research pipeline on local models (llama.cpp Vulkan, RX 570 8 GB, 16 G
 - Only search queries and page requests leave the machine. Never add personal details
   (email, name) to outgoing requests. Cloud search stays off unless a key is set.
 - Reports in `reports/` contain untrusted web text.
-- Port 8080 on this machine belongs to another project. llama-server uses 8090, SearXNG 8888.
+- `config/*.default.toml` are shared defaults. Machine-specific settings go in the git-ignored
+  `config/research.toml` and `config/models.toml`; machine notes go in `CLAUDE.local.md`.
+- llama-server defaults to port 8090 and SearXNG to 8888.

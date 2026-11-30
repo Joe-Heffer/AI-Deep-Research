@@ -9,7 +9,6 @@ import os
 import shutil
 import subprocess
 import sys
-import tomllib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -22,7 +21,10 @@ def sha256(path: Path) -> str:
 
 
 def main(names: list[str]) -> int:
-    models = tomllib.loads((REPO / "config/models.toml").read_text())["models"]
+    sys.path.insert(0, str(REPO / "src"))
+    from deep_research.config import load_models  # stdlib only, so no venv is needed
+
+    models = load_models()
     if not names or any(n not in models for n in names):
         print(__doc__, "available:", ", ".join(models))
         return 2

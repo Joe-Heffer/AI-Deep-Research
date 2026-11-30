@@ -1,9 +1,11 @@
 import json
+import shutil
 import socket
 
 import httpx
 import pytest
 
+from deep_research import config
 from deep_research.db import DB
 
 PAGE = (
@@ -15,8 +17,13 @@ PAGE = (
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    """Keep tests away from the real database, reports and .env keys."""
+    """Keep tests away from the real database, reports, local config and .env keys."""
     monkeypatch.setenv("DEEP_RESEARCH_DATA", str(tmp_path / "data"))
+    defaults = tmp_path / "config"
+    defaults.mkdir()
+    for path in config.CONFIG_DIR.glob("*.default.toml"):
+        shutil.copy(path, defaults)
+    monkeypatch.setattr(config, "CONFIG_DIR", defaults)
     for name in ("BRAVE_API_KEY", "TAVILY_API_KEY", "OPENALEX_API_KEY"):
         monkeypatch.delenv(name, raising=False)
 
