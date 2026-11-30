@@ -20,8 +20,11 @@ def trim(plan: Plan, budget: dict) -> Plan:
 def make_plan(ctx: Context) -> Plan:
     def generate():
         plan = ctx.ask(
-            "plan", Plan, question=ctx.question,
-            subquestions=ctx.budget["subquestions"], queries=ctx.budget["queries"],
+            "plan",
+            Plan,
+            question=ctx.question,
+            subquestions=ctx.budget["subquestions"],
+            queries=ctx.budget["queries"],
         )
         return trim(plan, ctx.budget).model_dump()
 

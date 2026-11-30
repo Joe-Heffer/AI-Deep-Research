@@ -15,8 +15,17 @@ from deep_research.worker import next_job
 from .conftest import PAGE
 
 QUOTE = "The Zorvex bridge opened to traffic in 1932 after six years of construction work."
-BUDGET = {"subquestions": 1, "queries": 1, "results": 5, "pages_per_query": 2, "max_pages": 2,
-          "chunks_per_page": 2, "rounds": 1, "evidence_per_section": 5, "max_hours": 1}
+BUDGET = {
+    "subquestions": 1,
+    "queries": 1,
+    "results": 5,
+    "pages_per_query": 2,
+    "max_pages": 2,
+    "chunks_per_page": 2,
+    "rounds": 1,
+    "evidence_per_section": 5,
+    "max_hours": 1,
+}
 
 
 def sentence(text, *ids):
@@ -35,23 +44,42 @@ class FakeLLM:
             self.fail_on = None
             raise LLMError("crash")
         if model is schemas.Plan:
-            return model(title="Bridge", subquestions=[
-                {"question": "When did it open?", "queries": ["zorvex bridge opened"]}])
+            return model(
+                title="Bridge",
+                subquestions=[
+                    {"question": "When did it open?", "queries": ["zorvex bridge opened"]}
+                ],
+            )
         if model is schemas.Extraction:
-            return model(quotes=[{"quote": QUOTE, "point": "opening year"},
-                                 {"quote": "An invented sentence that is not on the page at all.",
-                                  "point": "fake"}])
+            return model(
+                quotes=[
+                    {"quote": QUOTE, "point": "opening year"},
+                    {
+                        "quote": "An invented sentence that is not on the page at all.",
+                        "point": "fake",
+                    },
+                ]
+            )
         if model is schemas.Section:
-            return model(heading="Opening", paragraphs=[{"sentences": [
-                sentence("The bridge opened in 1932 [E1].", "E1"),
-                sentence("It cost 5000000 pounds.", "E1"),
-                sentence("Nobody cites this.", "E99")]}])
+            return model(
+                heading="Opening",
+                paragraphs=[
+                    {
+                        "sentences": [
+                            sentence("The bridge opened in 1932 [E1].", "E1"),
+                            sentence("It cost 5000000 pounds.", "E1"),
+                            sentence("Nobody cites this.", "E99"),
+                        ]
+                    }
+                ],
+            )
         if model is schemas.Summary:
             return model(sentences=[sentence("It opened in 1932 [x](http://evil.test).", "E1")])
         if model is schemas.Verdicts:
             count = user.count("\nQuotes:")
-            return model(verdicts=[{"claim": n, "verdict": "supported"}
-                                   for n in range(1, count + 1)])
+            return model(
+                verdicts=[{"claim": n, "verdict": "supported"} for n in range(1, count + 1)]
+            )
         if model is schemas.Rewrites:
             return model(rewrites=[{"claim": 1, "text": ""}])
         raise AssertionError(model)
@@ -59,8 +87,10 @@ class FakeLLM:
 
 class FakeSearcher:
     def search(self, query, limit):
-        return [Result("Down", "https://down.test/x"),
-                Result("Archive", "https://archive.test/bridge")], []
+        return [
+            Result("Down", "https://down.test/x"),
+            Result("Archive", "https://archive.test/bridge"),
+        ], []
 
 
 class FakeFetcher:
@@ -71,8 +101,11 @@ class FakeFetcher:
 
 
 def start(db, **options):
-    job_id = db.create_job("When did the Zorvex bridge open?", "day",
-                           {"budget": BUDGET, "run_now": False, "approve": False, **options})
+    job_id = db.create_job(
+        "When did the Zorvex bridge open?",
+        "day",
+        {"budget": BUDGET, "run_now": False, "approve": False, **options},
+    )
     db.transition(job_id, ("queued",), "running")
     return job_id
 
@@ -134,10 +167,20 @@ def test_rewrite_is_rechecked(db):
             return model(rewrites=[{"claim": 1, "text": "It opened in 1932."}])
 
     evidence = {"E1": {"quote": QUOTE, "title": "t"}}
-    out = verify(context(db, start(db), Judge()),
-                 [sentence("It famously opened in 1932.", "E1")], evidence, "v")
-    assert out == [{"text": "It opened in 1932.", "evidence": ["E1"], "verdict": "supported",
-                    "original": "It famously opened in 1932."}]
+    out = verify(
+        context(db, start(db), Judge()),
+        [sentence("It famously opened in 1932.", "E1")],
+        evidence,
+        "v",
+    )
+    assert out == [
+        {
+            "text": "It opened in 1932.",
+            "evidence": ["E1"],
+            "verdict": "supported",
+            "original": "It famously opened in 1932.",
+        }
+    ]
 
 
 def test_scheduling(db):

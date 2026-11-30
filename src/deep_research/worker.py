@@ -62,10 +62,17 @@ class Inhibitor:
         if shutil.which("systemd-inhibit"):
             # `cat` exits when our end of the pipe closes, even if the worker is killed.
             self.process = subprocess.Popen(
-                ["systemd-inhibit", "--what=sleep", "--who=deep-research",
-                 "--why=Research job running", "cat"],
-                stdin=subprocess.PIPE, start_new_session=True,
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                [
+                    "systemd-inhibit",
+                    "--what=sleep",
+                    "--who=deep-research",
+                    "--why=Research job running",
+                    "cat",
+                ],
+                stdin=subprocess.PIPE,
+                start_new_session=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
             )
         return self
 
@@ -110,11 +117,18 @@ class Worker:
         try:
             profile = cfg["profiles"][job["profile"]]
             server = self.ensure_server(job["profile"], cfg)
-            llm = LLM(server.url, server.api_key, profile.get("thinking", False),
-                      cfg["server"]["read_timeout"])
+            llm = LLM(
+                server.url,
+                server.api_key,
+                profile.get("thinking", False),
+                cfg["server"]["read_timeout"],
+            )
             ctx = Context(
-                self.db, self.db.job(job_id), llm,
-                Searcher(cfg["search"], job["options"]["academic"]), Fetcher(),
+                self.db,
+                self.db.job(job_id),
+                llm,
+                Searcher(cfg["search"], job["options"]["academic"]),
+                Fetcher(),
                 window=cfg["schedule"]["window"] if profile.get("windowed") else "",
             )
             with Inhibitor():
@@ -124,8 +138,9 @@ class Worker:
                 return
             path = reports_dir() / f"job-{job_id:04d}.md"
             path.write_text(report)
-            if self.db.transition(job_id, ("running",), "done", report_path=str(path),
-                                  stage="finished", attempts=0):
+            if self.db.transition(
+                job_id, ("running",), "done", report_path=str(path), stage="finished", attempts=0
+            ):
                 self.db.log(job_id, "report written")
                 notify("Research finished", f"Job {job_id}: {path}")
         except Stopped as exc:
@@ -153,8 +168,14 @@ class Worker:
             self.fail(job_id, error)
             return
         delay = delay if delay is not None else min(3600, 60 * 2**attempts)
-        self.db.transition(job_id, ("running",), "queued", error=error, attempts=attempts,
-                           not_before=time.time() + delay)
+        self.db.transition(
+            job_id,
+            ("running",),
+            "queued",
+            error=error,
+            attempts=attempts,
+            not_before=time.time() + delay,
+        )
         self.db.log(job_id, f"retry in {delay / 60:.0f} min: {error}")
 
     def fail(self, job_id: int, error: str) -> None:

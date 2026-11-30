@@ -52,19 +52,24 @@ def test_rank_prefers_relevant_document():
 
 def test_canonical_url():
     assert canonical_url("http://www.Example.com/a/?utm_source=x&id=2#top") == (
-        "https://example.com/a?id=2")
+        "https://example.com/a?id=2"
+    )
 
 
 def test_sanitise_removes_links_images_and_html():
-    out = sanitise("See ![x](https://evil.test/?q=secret) <img src=x> [here](http://e.test) "
-                   "www.evil.test")
+    out = sanitise(
+        "See ![x](https://evil.test/?q=secret) <img src=x> [here](http://e.test) www.evil.test"
+    )
     assert "evil.test" not in out and "http" not in out
     assert "<img" not in out.replace("\\<", "")
 
 
 def test_figures_ignore_names_but_keep_quantities():
     assert figures("HTTP/3, TLS 1.3, IPv6 and H2 appeared in 2021 at 5,000 sites") == {
-        "1.3", "2021", "5000"}
+        "1.3",
+        "2021",
+        "5000",
+    }
     assert figures("pre-1990 costs rose 40% to $12") == {"1990", "40", "12"}
 
 

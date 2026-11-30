@@ -4,6 +4,7 @@ Resumable research pipeline on local models (llama.cpp Vulkan, RX 570 8 GB, 16 G
 
 ## Commands
 - `uv run pytest` and `uv run ruff check .` (no network or model needed)
+- `uv run pre-commit run --all-files` (lint, format and file checks, as in CI)
 - `uv run research doctor`
 - `scripts/start-searxng.sh`; `scripts/install-llama.sh`; `scripts/download-models.py NAME`
 

@@ -20,10 +20,15 @@ def parse(data: dict) -> list[Result]:
         url = oa.get("oa_url") or work.get("doi") or work.get("id")
         if text and url:
             title = work.get("display_name") or ""
-            results.append(Result(
-                title=f"{title} ({work.get('publication_year') or 'n.d.'})", url=url,
-                snippet=text[:300], source="openalex", text=text,
-            ))
+            results.append(
+                Result(
+                    title=f"{title} ({work.get('publication_year') or 'n.d.'})",
+                    url=url,
+                    snippet=text[:300],
+                    source="openalex",
+                    text=text,
+                )
+            )
     return results
 
 

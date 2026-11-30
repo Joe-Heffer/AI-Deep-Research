@@ -31,5 +31,6 @@ def public_resolver(host, port, **_):
 
 
 def json_response(data):
-    return httpx.Response(200, content=json.dumps(data),
-                          headers={"content-type": "application/json"})
+    return httpx.Response(
+        200, content=json.dumps(data), headers={"content-type": "application/json"}
+    )

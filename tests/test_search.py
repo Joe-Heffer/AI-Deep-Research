@@ -25,8 +25,16 @@ def test_arxiv_parse_and_query():
 
 
 def test_openalex_abstract_rebuilt():
-    data = {"results": [{"display_name": "T", "publication_year": 2020, "doi": "https://doi.org/x",
-                         "abstract_inverted_index": {"world": [1], "hello": [0]}}]}
+    data = {
+        "results": [
+            {
+                "display_name": "T",
+                "publication_year": 2020,
+                "doi": "https://doi.org/x",
+                "abstract_inverted_index": {"world": [1], "hello": [0]},
+            }
+        ]
+    }
     assert openalex.parse(data)[0].text == "hello world"
 
 

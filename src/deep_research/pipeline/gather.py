@@ -32,14 +32,24 @@ def fetch(ctx: Context, result: dict) -> dict:
             page = ctx.fetcher.fetch(result["url"])
             title, text = extract_text(page)
             if len(text) >= MIN_PAGE_CHARS:
-                return {"ok": True, "url": result["url"], "text": text, "kind": "full",
-                        "title": result["title"] or title}
+                return {
+                    "ok": True,
+                    "url": result["url"],
+                    "text": text,
+                    "kind": "full",
+                    "title": result["title"] or title,
+                }
             error = "no readable text"
         except FetchError as exc:
             error = str(exc)
         if len(result.get("text", "")) >= MIN_PAGE_CHARS:
-            return {"ok": True, "url": result["url"], "text": result["text"],
-                    "kind": "abstract", "title": result["title"]}
+            return {
+                "ok": True,
+                "url": result["url"],
+                "text": result["text"],
+                "kind": "abstract",
+                "title": result["title"],
+            }
         return {"ok": False, "url": result["url"], "error": error}
 
     return ctx.step(f"fetch:{key_for(canonical_url(result['url']))}", run)

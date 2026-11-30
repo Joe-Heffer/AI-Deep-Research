@@ -22,7 +22,7 @@ def chunk(text: str, words: int = 350, overlap: int = 50) -> list[str]:
     if not tokens:
         return []
     step = words - overlap
-    return [" ".join(tokens[i:i + words]) for i in range(0, max(len(tokens) - overlap, 1), step)]
+    return [" ".join(tokens[i : i + words]) for i in range(0, max(len(tokens) - overlap, 1), step)]
 
 
 def tokens(text: str) -> list[str]:
@@ -100,7 +100,8 @@ def canonical_url(url: str) -> str:
     """Key for de-duplication: ignores fragments, tracking parameters and `www.`."""
     parts = urlsplit(url.strip())
     query = [
-        (k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
+        (k, v)
+        for k, v in parse_qsl(parts.query, keep_blank_values=True)
         if not k.lower().startswith("utm_") and k.lower() not in ("fbclid", "gclid")
     ]
     host = parts.netloc.lower().removeprefix("www.")

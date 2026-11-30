@@ -67,9 +67,20 @@ class LlamaServer:
                 f"model missing: run scripts/download-models.py {self.profile['model']}"
             )
         cmd = [
-            llama_binary(), "--model", str(model), "--host", "127.0.0.1",
-            "--port", str(self.port), "--ctx-size", str(self.profile["ctx"]),
-            "--parallel", "1", "--no-mmproj", "--cache-ram", "0",
+            llama_binary(),
+            "--model",
+            str(model),
+            "--host",
+            "127.0.0.1",
+            "--port",
+            str(self.port),
+            "--ctx-size",
+            str(self.profile["ctx"]),
+            "--parallel",
+            "1",
+            "--no-mmproj",
+            "--cache-ram",
+            "0",
             *self.profile.get("server_args", []),
         ]
         if ionice := shutil.which("ionice"):
@@ -88,7 +99,9 @@ class LlamaServer:
 
         with open(self.log_path, "w") as log:
             self.process = subprocess.Popen(
-                self.command(), stdout=log, stderr=subprocess.STDOUT,
+                self.command(),
+                stdout=log,
+                stderr=subprocess.STDOUT,
                 env={**os.environ, "LLAMA_API_KEY": self.api_key},
                 preexec_fn=child_setup,
             )

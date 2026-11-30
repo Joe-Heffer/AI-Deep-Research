@@ -41,10 +41,15 @@ def render(job: dict, plan, summary: list[dict], sections: list[dict], research)
             out.append(f"{sanitise(claim['text'])} {marks}{FLAGS.get(claim['verdict'], '')}")
         return " ".join(out)
 
-    lines = [f"# {sanitise(plan.title)}", "",
-             f"**Question:** {sanitise(job['question'])}", "",
-             f"Job {job['id']}, started {datetime.fromtimestamp(job['created']):%Y-%m-%d %H:%M}, "
-             f"profile `{job['profile']}`.", ""]
+    lines = [
+        f"# {sanitise(plan.title)}",
+        "",
+        f"**Question:** {sanitise(job['question'])}",
+        "",
+        f"Job {job['id']}, started {datetime.fromtimestamp(job['created']):%Y-%m-%d %H:%M}, "
+        f"profile `{job['profile']}`.",
+        "",
+    ]
     if text := paragraph(summary):
         lines += ["## Summary", "", text, ""]
     for section in sections:
@@ -54,17 +59,23 @@ def render(job: dict, plan, summary: list[dict], sections: list[dict], research)
             for text in body:
                 lines += [text, ""]
 
-    answered = {s["question"] for s in sections
-                if any(c["verdict"] != "unsupported" for p in s["paragraphs"] for c in p)}
-    lines += ["## How far to trust this", "",
-              f"- Pages read: {research.pages}. Quotes confirmed in the page text: "
-              f"{len(research.evidence)}. Quotes discarded as not found: {research.rejected}.",
-              f"- Claims (including summary): {counts['supported']} supported, "
-              f"{counts['partial']} partly supported, {counts['unchecked']} not checked, "
-              f"{counts['unsupported']} removed. {rewritten} were reworded during checking.",
-              "- The same local model wrote and checked these claims. A quote being real does "
-              "not make its source right: open the references for anything important.",
-              f"- Research stopped because: {research.stop_reason}."]
+    answered = {
+        s["question"]
+        for s in sections
+        if any(c["verdict"] != "unsupported" for p in s["paragraphs"] for c in p)
+    }
+    lines += [
+        "## How far to trust this",
+        "",
+        f"- Pages read: {research.pages}. Quotes confirmed in the page text: "
+        f"{len(research.evidence)}. Quotes discarded as not found: {research.rejected}.",
+        f"- Claims (including summary): {counts['supported']} supported, "
+        f"{counts['partial']} partly supported, {counts['unchecked']} not checked, "
+        f"{counts['unsupported']} removed. {rewritten} were reworded during checking.",
+        "- The same local model wrote and checked these claims. A quote being real does "
+        "not make its source right: open the references for anything important.",
+        f"- Research stopped because: {research.stop_reason}.",
+    ]
     for sub in plan.subquestions:
         if sub.question not in answered:
             lines.append(f"- **Not answered:** {sanitise(sub.question)}")
@@ -75,18 +86,27 @@ def render(job: dict, plan, summary: list[dict], sections: list[dict], research)
     for url, number in sources.items():
         items = sorted((evidence[i] for i in used[url]), key=lambda e: int(e["id"][1:]))
         note = " (abstract only)" if items[0]["kind"] == "abstract" else ""
-        lines += [f'<a id="ref-{number}"></a>',
-                  f"**{number}.** {sanitise(items[0]['title'])}{note}  ",
-                  f"<{safe_url(url)}>", ""]
+        lines += [
+            f'<a id="ref-{number}"></a>',
+            f"**{number}.** {sanitise(items[0]['title'])}{note}  ",
+            f"<{safe_url(url)}>",
+            "",
+        ]
         for item in items:
             lines.append(f"> {sanitise(item['quote'])}")
             lines.append("")
     if removed:
-        lines += ["## Removed claims", "",
-                  "These were drafted but not supported by the evidence. Do not rely on them.", ""]
+        lines += [
+            "## Removed claims",
+            "",
+            "These were drafted but not supported by the evidence. Do not rely on them.",
+            "",
+        ]
         lines += [f"- {sanitise(text)}" for text in removed] + [""]
     if research.failed:
         lines += ["## Pages that could not be read", ""]
-        lines += [f"- {sanitise(urlsplit(f['url']).netloc)}: {sanitise(f['error'])}"
-                  for f in research.failed[:30]] + [""]
+        lines += [
+            f"- {sanitise(urlsplit(f['url']).netloc)}: {sanitise(f['error'])}"
+            for f in research.failed[:30]
+        ] + [""]
     return "\n".join(lines)

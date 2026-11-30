@@ -14,12 +14,18 @@ def extract(ctx: Context, page: dict, subquestion: str, query: str) -> dict:
 
     def run():
         chunks = [c[:MAX_CHUNK_CHARS] for c in chunk(page["text"])]
-        picked = sorted(rank(f"{ctx.question} {subquestion} {query}", chunks,
-                             ctx.budget["chunks_per_page"]))
+        picked = sorted(
+            rank(f"{ctx.question} {subquestion} {query}", chunks, ctx.budget["chunks_per_page"])
+        )
         passages = [chunks[i] for i in picked]
         reply = ctx.ask(
-            "extract", Extraction, question=ctx.question, subquestion=subquestion,
-            title=page["title"], passages="\n\n[...]\n\n".join(passages), limit=5,
+            "extract",
+            Extraction,
+            question=ctx.question,
+            subquestion=subquestion,
+            title=page["title"],
+            passages="\n\n[...]\n\n".join(passages),
+            limit=5,
         )
         quotes, rejected = [], 0
         for item in reply.quotes:

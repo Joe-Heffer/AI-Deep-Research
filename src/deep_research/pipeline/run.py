@@ -48,8 +48,11 @@ class Research:
             self.warnings.update(found["warnings"])
             got = 0
             for result in found["results"]:
-                if (got >= self.ctx.budget["pages_per_query"] or round_pages >= cap
-                        or taken.get(sub, 0) >= per_sub):
+                if (
+                    got >= self.ctx.budget["pages_per_query"]
+                    or round_pages >= cap
+                    or taken.get(sub, 0) >= per_sub
+                ):
                     break
                 url = canonical_url(result["url"])
                 if url in self.seen_urls:
@@ -77,10 +80,16 @@ class Research:
             if key in self.seen_quotes:
                 continue
             self.seen_quotes.add(key)
-            self.evidence.append({
-                "id": f"E{len(self.evidence) + 1}", "sub": sub, "url": page["url"],
-                "title": page["title"] or page["url"], "kind": page["kind"], **quote,
-            })
+            self.evidence.append(
+                {
+                    "id": f"E{len(self.evidence) + 1}",
+                    "sub": sub,
+                    "url": page["url"],
+                    "title": page["title"] or page["url"],
+                    "kind": page["kind"],
+                    **quote,
+                }
+            )
 
     def gather(self) -> None:
         budget = self.ctx.budget
@@ -90,14 +99,14 @@ class Research:
         queries = [
             (i, sub.queries[q])
             for q in range(max(len(s.queries) for s in self.plan.subquestions))
-            for i, sub in enumerate(self.plan.subquestions) if q < len(sub.queries)
+            for i, sub in enumerate(self.plan.subquestions)
+            if q < len(sub.queries)
         ]
         for round_no in range(rounds):
             before = len(self.evidence)
             remaining = budget["max_pages"] - self.pages
             self.gather_round(round_no, queries, first if round_no == 0 else remaining)
-            self.ctx.log(f"round {round_no + 1}: {self.pages} pages, "
-                         f"{len(self.evidence)} quotes")
+            self.ctx.log(f"round {round_no + 1}: {self.pages} pages, {len(self.evidence)} quotes")
             if self.stop_reason:
                 return
             if round_no + 1 >= rounds:
@@ -113,8 +122,10 @@ class Research:
             used = {q.lower() for q in self.used_queries}
             queries = [
                 (g.subquestion - 1, q)
-                for g in gaps if 0 < g.subquestion <= len(self.plan.subquestions)
-                for q in g.queries[: budget["queries"]] if q.lower() not in used
+                for g in gaps
+                if 0 < g.subquestion <= len(self.plan.subquestions)
+                for q in g.queries[: budget["queries"]]
+                if q.lower() not in used
             ]
             if not queries:
                 self.stop_reason = "no gaps found"

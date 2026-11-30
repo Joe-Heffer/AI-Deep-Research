@@ -30,7 +30,7 @@ def judge(ctx: Context, claims: list[dict], evidence: dict[str, dict], key: str)
     """One verdict per claim: supported, partial, unsupported or unchecked."""
     verdicts: list[str] = []
     for start in range(0, len(claims), BATCH):
-        batch = claims[start:start + BATCH]
+        batch = claims[start : start + BATCH]
 
         def run(batch=batch):
             reply = ctx.ask("verify", Verdicts, claims=render_claims(batch, evidence))
@@ -39,31 +39,40 @@ def judge(ctx: Context, claims: list[dict], evidence: dict[str, dict], key: str)
 
         verdicts += ctx.step(f"{key}:{start}", run)
     for i, claim in enumerate(claims):
-        if verdicts[i] == "supported" and missing_numbers(claim["text"], claim["evidence"],
-                                                          evidence):
+        if verdicts[i] == "supported" and missing_numbers(
+            claim["text"], claim["evidence"], evidence
+        ):
             verdicts[i] = "partial"
     return verdicts
 
 
-def verify(ctx: Context, sentences: list[Sentence], evidence: dict[str, dict],
-           key: str) -> list[dict]:
+def verify(
+    ctx: Context, sentences: list[Sentence], evidence: dict[str, dict], key: str
+) -> list[dict]:
     """Check sentences, rewriting weak ones once.
 
     Returns one dict per sentence: {text, evidence, verdict, original}.
     """
     claims = []
     for sentence in sentences:
-        ids = list(dict.fromkeys(
-            i.strip(" []") for i in sentence.evidence if i.strip(" []") in evidence
-        ))
-        claims.append({"text": strip_marks(sentence.text), "evidence": ids, "original": "",
-                       "verdict": "" if ids else "unsupported"})
+        ids = list(
+            dict.fromkeys(i.strip(" []") for i in sentence.evidence if i.strip(" []") in evidence)
+        )
+        claims.append(
+            {
+                "text": strip_marks(sentence.text),
+                "evidence": ids,
+                "original": "",
+                "verdict": "" if ids else "unsupported",
+            }
+        )
     cited = [c for c in claims if c["evidence"] and c["text"]]
     for claim, verdict in zip(cited, judge(ctx, cited, evidence, f"{key}:judge"), strict=True):
         claim["verdict"] = verdict
 
     weak = [c for c in cited if c["verdict"] in ("partial", "unsupported")]
     if weak:
+
         def rewrite():
             reply = ctx.ask("rewrite", Rewrites, claims=render_claims(weak, evidence))
             by_number = {r.claim: r.text.strip() for r in reply.rewrites}
@@ -76,8 +85,9 @@ def verify(ctx: Context, sentences: list[Sentence], evidence: dict[str, dict],
             elif text and (text := strip_marks(text)) != claim["text"]:
                 claim["original"], claim["text"] = claim["text"], text
                 retry.append(claim)
-        for claim, verdict in zip(retry, judge(ctx, retry, evidence, f"{key}:rejudge"),
-                                  strict=True):
+        for claim, verdict in zip(
+            retry, judge(ctx, retry, evidence, f"{key}:rejudge"), strict=True
+        ):
             claim["verdict"] = verdict
 
     for claim in claims:
