@@ -69,8 +69,8 @@ only when different readings would lead to materially different research.
 | `standard` | 4 / 30 / 2 | `day` 15-20 min, `deep` not measured (estimate 1-2 h) | The normal choice |
 | `thorough` | 6 / 80 / 3 | not measured | Wide questions, run unattended |
 
-Timings are from this machine in November 2026. `config/research.toml` holds the current
-limits, and `research status ID` shows time spent.
+Timings are from the reference machine in `docs/models.md`, November 2026. Current limits are
+in `config/research.default.toml`, overridden by `config/research.toml` if present, and `research status ID` shows time spent.
 
 | Profile | Behaviour | Choose when |
 |---|---|---|

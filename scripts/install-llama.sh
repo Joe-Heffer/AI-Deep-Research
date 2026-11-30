@@ -3,10 +3,10 @@
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 data="${DEEP_RESEARCH_DATA:-$HOME/.local/share/ai-deep-research}"
-read -r tag url sha < <(python3 -c '
-import sys, tomllib
-c = tomllib.load(open(sys.argv[1], "rb"))["llama_cpp"]
-print(c["tag"], c["url"], c["sha256"])' "$repo/config/models.toml")
+read -r tag url sha < <(PYTHONPATH="$repo/src" python3 -P -c '
+from deep_research.config import load_layered
+c = load_layered("models")["llama_cpp"]
+print(c["tag"], c["url"], c["sha256"])')
 dest="$data/llama.cpp/$tag"
 if [[ ! -x "$dest/llama-server" ]]; then
   tmp="$(mktemp -d)"

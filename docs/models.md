@@ -1,6 +1,8 @@
 # Models and measured performance
 
-Measured on 29 November 2026 on this machine: Ryzen 5 2600X, 16 GB RAM, Radeon RX 570 8 GB
+Your figures will differ: run `research bench` to measure your own machine.
+
+Measured on 29 November 2026 on the reference machine: Ryzen 5 2600X, 16 GB RAM, Radeon RX 570 8 GB
 (Mesa RADV), llama.cpp b12844 Vulkan, 16k context, q8_0 KV cache, 6 threads.
 
 ## Speed (`research bench`, one run each, about 1500 prompt tokens)
@@ -58,7 +60,7 @@ a few read as slightly stronger than their quotes.
 
 ## Changing models
 
-Add the file to `config/models.toml` with its revision, size and SHA-256 (all shown on the
-Hugging Face file page), point a profile at it, then run `bench`, `eval-judge` and
+Add the file to `config/models.toml` (see the README) with its revision, size and SHA-256 (all shown on the
+Hugging Face file page), point a profile at it in `config/research.toml`, then run `bench`, `eval-judge` and
 `eval-queue`. Turning on `thinking` for a profile may improve judgement but costs many more
 tokens, and has not been tested here.

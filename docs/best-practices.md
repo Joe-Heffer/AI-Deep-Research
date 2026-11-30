@@ -2,7 +2,7 @@
 
 Collected 29 November 2026. Much of this field is documented in vendor and personal blogs,
 so treat figures as field reports, not controlled benchmarks. Nothing here was independently
-reproduced unless [models.md](models.md) says it was measured on this machine.
+reproduced unless [models.md](models.md) says it was measured on the reference machine.
 
 ## Findings and how this repository applies them
 
@@ -40,7 +40,7 @@ reproduced unless [models.md](models.md) says it was measured on this machine.
 - [Open Deep Research, GPT Researcher, STORM](https://www.digitalapplied.com/blog/open-source-deep-research-agents-2026-guide):
   mostly shaped around hosted models.
 - [Tongyi DeepResearch](https://github.com/Alibaba-NLP/DeepResearch): a model trained for this
-  task (30.5B total, 3.3B active). Roughly 17 GB at 4-bit by estimate, tight here.
+  task (30.5B total, 3.3B active). Roughly 17 GB at 4-bit by estimate, tight on the reference machine.
 
 ## Ideas for later
 

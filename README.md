@@ -18,6 +18,42 @@ scripts/start-searxng.sh                          # private search on 127.0.0.1:
 uv run research doctor
 ```
 
+The default models were chosen for a modest machine (8 GB GPU, 16 GB RAM). See
+[docs/models.md](docs/models.md) for measured speeds.
+
+## Configure
+
+The defaults are in two files:
+
+| File | Contents |
+|---|---|
+| `config/research.default.toml` | Ports, search, overnight window, profiles, budgets |
+| `config/models.default.toml` | Pinned llama.cpp build and model downloads |
+
+To change something, create `config/research.toml` or `config/models.toml` containing only the
+keys that differ. Git ignores both. Tables are merged key by key; other values, including
+lists such as `server_args`, are replaced whole. For example:
+
+```toml
+# config/research.toml
+[schedule]
+window = "01:00-07:00"
+
+[profiles.day]          # fix the CPU thread count instead of letting llama.cpp choose
+server_args = ["--cache-type-k", "q8_0", "--cache-type-v", "q8_0", "--threads", "6"]
+
+[budgets.mine]          # a new preset: research new "..." -b mine
+subquestions = 6
+queries = 4
+results = 10
+pages_per_query = 3
+max_pages = 60
+chunks_per_page = 6
+rounds = 2
+evidence_per_section = 28
+max_hours = 6.0
+```
+
 ## Use
 
 ```bash
@@ -39,7 +75,7 @@ uv run research show 1            # also saved in reports/
 | `--no-academic` | Web search only, without arXiv and OpenAlex |
 
 `pause`, `resume` and `cancel` take a job ID. A pause takes effect when the current model
-call finishes. Profiles, budgets and the time window are in `config/research.toml`.
+call finishes. Profiles, budgets and the time window can be [configured](#configure).
 
 ## Run in the background
 
@@ -96,7 +132,7 @@ CI runs the same checks and tests on pull requests and on pushes to `main`.
 ## Layout
 
 ```
-config/     profiles, budgets, pinned downloads     prompts/   one template per stage
+config/     default settings, pinned downloads      prompts/   one template per stage
 src/        pipeline, search, fetch, worker, CLI    tests/     offline tests
 scripts/    install, download, services             evals/     fixed question set
 searxng/    private search instance                 docs/      practices, models, fixes

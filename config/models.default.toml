@@ -1,3 +1,6 @@
+# Default model catalogue. To add or change entries, create config/models.toml
+# (ignored by git) with only those entries.
+#
 # Pinned downloads. Revision + sha256 are taken from the Hugging Face API (2026-11-29).
 
 [llama_cpp]
