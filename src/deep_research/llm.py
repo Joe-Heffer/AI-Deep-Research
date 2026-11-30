@@ -24,8 +24,9 @@ class LLM:
         )
         self.last_timings: dict = {}
 
-    def chat(self, system: str, user: str, schema: dict | None, max_tokens: int,
-             temperature: float = 0.2) -> str:
+    def chat(
+        self, system: str, user: str, schema: dict | None, max_tokens: int, temperature: float = 0.2
+    ) -> str:
         body = {
             "messages": [
                 {"role": "system", "content": system},

@@ -109,9 +109,7 @@ class DB:
         return rows[::-1]
 
     def get_step(self, job_id: int, key: str) -> tuple[bool, Any]:
-        rows = self.execute(
-            "SELECT result FROM steps WHERE job_id = ? AND key = ?", (job_id, key)
-        )
+        rows = self.execute("SELECT result FROM steps WHERE job_id = ? AND key = ?", (job_id, key))
         return (True, json.loads(rows[0]["result"])) if rows else (False, None)
 
     def put_step(self, job_id: int, key: str, result: Any, seconds: float = 0.0) -> None:

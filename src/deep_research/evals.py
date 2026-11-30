@@ -35,13 +35,18 @@ def score(db: DB) -> list[dict]:
         ):
             verdicts += json.loads(row["result"])
         found = [e for e in spec["expect"] if e.lower() in body.lower()]
-        rows.append({
-            "job": job["id"], "id": spec["id"], "profile": job["profile"],
-            "expected_found": f"{len(found)}/{len(spec['expect'])}",
-            "first_pass_supported":
-                f"{verdicts.count('supported')}/{len(verdicts)}" if verdicts else "-",
-            "hours": round(db.active_seconds(job["id"]) / 3600, 2),
-        })
+        rows.append(
+            {
+                "job": job["id"],
+                "id": spec["id"],
+                "profile": job["profile"],
+                "expected_found": f"{len(found)}/{len(spec['expect'])}",
+                "first_pass_supported": f"{verdicts.count('supported')}/{len(verdicts)}"
+                if verdicts
+                else "-",
+                "hours": round(db.active_seconds(job["id"]) / 3600, 2),
+            }
+        )
     return rows
 
 
@@ -52,12 +57,17 @@ def judge(profile_name: str) -> dict:
     profile = cfg["profiles"][profile_name]
     verdicts: list[str] = []
     with LlamaServer(profile, cfg["server"]) as server:
-        llm = LLM(server.url, server.api_key, profile.get("thinking", False),
-                  cfg["server"]["read_timeout"])
+        llm = LLM(
+            server.url,
+            server.api_key,
+            profile.get("thinking", False),
+            cfg["server"]["read_timeout"],
+        )
         for start in range(0, len(cases), BATCH):
-            batch = cases[start:start + BATCH]
-            evidence = {str(i): {"quote": c["quote"], "title": "source"}
-                        for i, c in enumerate(batch)}
+            batch = cases[start : start + BATCH]
+            evidence = {
+                str(i): {"quote": c["quote"], "title": "source"} for i, c in enumerate(batch)
+            }
             claims = [{"text": c["claim"], "evidence": [str(i)]} for i, c in enumerate(batch)]
             reply = ask(llm, 0, "verify", Verdicts, claims=render_claims(claims, evidence))
             by_number = {v.claim: v.verdict for v in reply.verdicts}

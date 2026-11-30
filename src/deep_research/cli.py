@@ -13,8 +13,11 @@ from .pipeline.plan import plan_path, trim
 from .pipeline.schemas import Plan
 from .worker import Worker, acquire_lock, open_db
 
-app = typer.Typer(no_args_is_help=True, add_completion=False,
-                  help="Slow, resumable deep research on local models.")
+app = typer.Typer(
+    no_args_is_help=True,
+    add_completion=False,
+    help="Slow, resumable deep research on local models.",
+)
 
 
 def fail(message: str) -> None:
@@ -26,8 +29,9 @@ def get_job(job_id: int) -> dict:
     return open_db().job(job_id) or fail(f"no job {job_id}")
 
 
-def queue(question: str, profile: str, budget: str, now: bool, approve: bool,
-          academic: bool) -> int:
+def queue(
+    question: str, profile: str, budget: str, now: bool, approve: bool, academic: bool
+) -> int:
     cfg = load_config()
     if profile not in cfg["profiles"]:
         fail(f"unknown profile; choose from {', '.join(cfg['profiles'])}")
@@ -35,8 +39,13 @@ def queue(question: str, profile: str, budget: str, now: bool, approve: bool,
         fail(f"unknown budget; choose from {', '.join(cfg['budgets'])}")
     if not question.strip():
         fail("the question is empty")
-    options = {"budget": cfg["budgets"][budget], "budget_name": budget, "run_now": now,
-               "approve": approve, "academic": academic}
+    options = {
+        "budget": cfg["budgets"][budget],
+        "budget_name": budget,
+        "run_now": now,
+        "approve": approve,
+        "academic": academic,
+    }
     return open_db().create_job(question.strip(), profile, options)
 
 
@@ -65,8 +74,10 @@ def list_jobs():
     """List jobs."""
     for job in open_db().jobs():
         created = datetime.fromtimestamp(job["created"]).strftime("%m-%d %H:%M")
-        typer.echo(f"{job['id']:>4}  {job['status']:<17} {job['profile']:<9} {created}  "
-                   f"{job['question'][:60]}")
+        typer.echo(
+            f"{job['id']:>4}  {job['status']:<17} {job['profile']:<9} {created}  "
+            f"{job['question'][:60]}"
+        )
 
 
 @app.command()
@@ -74,8 +85,7 @@ def status(job_id: int):
     """Progress and recent events for a job."""
     db = open_db()
     job = get_job(job_id)
-    typer.echo(f"job {job_id}: {job['status']} ({job['profile']}, "
-               f"{job['options']['budget_name']})")
+    typer.echo(f"job {job_id}: {job['status']} ({job['profile']}, {job['options']['budget_name']})")
     typer.echo(f"question: {job['question']}")
     typer.echo(f"stage: {job['stage'] or '-'}")
     typer.echo(f"model and network time: {db.active_seconds(job_id) / 60:.0f} min")
@@ -146,8 +156,15 @@ def resume(
     job = get_job(job_id)
     if now:
         job["options"]["run_now"] = True
-    change(job_id, ("paused", "failed", "cancelled", "queued"), "queued", error="",
-           attempts=0, not_before=0, options=job["options"])
+    change(
+        job_id,
+        ("paused", "failed", "cancelled", "queued"),
+        "queued",
+        error="",
+        attempts=0,
+        not_before=0,
+        options=job["options"],
+    )
 
 
 @app.command()

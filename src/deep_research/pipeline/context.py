@@ -22,8 +22,16 @@ class Deferred(Exception):
 
 
 class Context:
-    def __init__(self, db: DB, job: dict, llm, searcher, fetcher, window: str = "",
-                 clock: Callable[[], bool] | None = None):
+    def __init__(
+        self,
+        db: DB,
+        job: dict,
+        llm,
+        searcher,
+        fetcher,
+        window: str = "",
+        clock: Callable[[], bool] | None = None,
+    ):
         self.db = db
         self.job = job
         self.llm = llm
@@ -61,8 +69,9 @@ class Context:
         return ask(self.llm, self.job["created"], template, model, max_tokens, **values)
 
 
-def ask[M: BaseModel](llm, created: float, template: str, model: type[M], max_tokens: int = 2048,
-                      **values) -> M:
+def ask[M: BaseModel](
+    llm, created: float, template: str, model: type[M], max_tokens: int = 2048, **values
+) -> M:
     """Fill a prompt template, fencing untrusted text, and parse the model's reply."""
     tag = secrets.token_hex(4)
     cleaned = {k: str(v).replace("</source", "< /source") for k, v in values.items()}

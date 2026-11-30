@@ -6,8 +6,7 @@ from .verify import verify
 
 def listing(items: list[dict]) -> str:
     return "\n".join(
-        f'[{e["id"]}] "{e["quote"]}" (from: {e["title"]}; shows: {e["point"][:200]})'
-        for e in items
+        f'[{e["id"]}] "{e["quote"]}" (from: {e["title"]}; shows: {e["point"][:200]})' for e in items
     )
 
 
@@ -18,34 +17,44 @@ def write_sections(ctx: Context, plan: Plan, evidence: list[dict]) -> list[dict]
         found = [e for e in evidence if e["sub"] == i]
         if not found:
             continue
-        order = rank(sub.question, [f"{e['quote']} {e['point']}" for e in found],
-                     ctx.budget["evidence_per_section"])
+        order = rank(
+            sub.question,
+            [f"{e['quote']} {e['point']}" for e in found],
+            ctx.budget["evidence_per_section"],
+        )
         chosen = [found[j] for j in sorted(order)]
         ctx.stage(f"writing section {i + 1}/{len(plan.subquestions)}")
 
         def run(sub=sub, chosen=chosen):
             return ctx.ask(
-                "section", Section, max_tokens=3000, question=ctx.question,
-                subquestion=sub.question, evidence=listing(chosen),
+                "section",
+                Section,
+                max_tokens=3000,
+                question=ctx.question,
+                subquestion=sub.question,
+                evidence=listing(chosen),
             ).model_dump()
 
         section = Section.model_validate(ctx.step(f"section:{i}", run))
         allowed = {e["id"]: by_id[e["id"]] for e in chosen}
         ctx.stage(f"checking section {i + 1}/{len(plan.subquestions)}")
         sentences = [s for p in section.paragraphs for s in p.sentences]
-        checked = iter(verify(ctx, [s for s in sentences if s.text.strip()], allowed,
-                              f"verify:{i}"))
+        checked = iter(
+            verify(ctx, [s for s in sentences if s.text.strip()], allowed, f"verify:{i}")
+        )
         paragraphs = [
             [next(checked) for s in p.sentences if s.text.strip()] for p in section.paragraphs
         ]
-        sections.append({"heading": section.heading, "question": sub.question,
-                         "paragraphs": paragraphs})
+        sections.append(
+            {"heading": section.heading, "question": sub.question, "paragraphs": paragraphs}
+        )
     return sections
 
 
 def write_summary(ctx: Context, sections: list[dict], evidence: list[dict]) -> list[dict]:
-    good = [c for s in sections for p in s["paragraphs"] for c in p
-            if c["verdict"] == "supported"][:40]
+    good = [c for s in sections for p in s["paragraphs"] for c in p if c["verdict"] == "supported"][
+        :40
+    ]
     if not good:
         return []
     ids = {i for c in good for i in c["evidence"]}

@@ -13,8 +13,10 @@ def brave(client: httpx.Client, query: str, limit: int, key: str) -> list[Result
         headers={"X-Subscription-Token": key},
     )
     response.raise_for_status()
-    return [Result(r.get("title", ""), r["url"], r.get("description", ""), "brave")
-            for r in response.json().get("web", {}).get("results", [])]
+    return [
+        Result(r.get("title", ""), r["url"], r.get("description", ""), "brave")
+        for r in response.json().get("web", {}).get("results", [])
+    ]
 
 
 def tavily(client: httpx.Client, query: str, limit: int, key: str) -> list[Result]:
@@ -24,8 +26,10 @@ def tavily(client: httpx.Client, query: str, limit: int, key: str) -> list[Resul
         headers={"Authorization": f"Bearer {key}"},
     )
     response.raise_for_status()
-    return [Result(r.get("title", ""), r["url"], r.get("content", ""), "tavily")
-            for r in response.json().get("results", [])]
+    return [
+        Result(r.get("title", ""), r["url"], r.get("content", ""), "tavily")
+        for r in response.json().get("results", [])
+    ]
 
 
 PROVIDERS = {"brave": (brave, "BRAVE_API_KEY"), "tavily": (tavily, "TAVILY_API_KEY")}

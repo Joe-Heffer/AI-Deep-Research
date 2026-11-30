@@ -44,8 +44,19 @@ def main(names: list[str]) -> int:
         if have < m["size"]:
             print(f"{name}: downloading {m['size'] / 1e9:.1f} GB", flush=True)
             subprocess.run(
-                ["curl", "-fL", "--retry", "20", "--retry-all-errors", "-C", "-",
-                 "--no-progress-meter", "-o", str(part), url],
+                [
+                    "curl",
+                    "-fL",
+                    "--retry",
+                    "20",
+                    "--retry-all-errors",
+                    "-C",
+                    "-",
+                    "--no-progress-meter",
+                    "-o",
+                    str(part),
+                    url,
+                ],
                 check=True,
             )
         if sha256(part) != m["sha256"]:

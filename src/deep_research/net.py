@@ -54,13 +54,20 @@ def check_url(url: str, resolve=socket.getaddrinfo) -> None:
 
 
 class Fetcher:
-    def __init__(self, delay: float = 2.0, transport: httpx.BaseTransport | None = None,
-                 resolve=socket.getaddrinfo):
+    def __init__(
+        self,
+        delay: float = 2.0,
+        transport: httpx.BaseTransport | None = None,
+        resolve=socket.getaddrinfo,
+    ):
         self.delay = delay
         self.resolve = resolve
         self.client = httpx.Client(
-            headers={"User-Agent": USER_AGENT}, timeout=30, transport=transport,
-            follow_redirects=False, trust_env=False,
+            headers={"User-Agent": USER_AGENT},
+            timeout=30,
+            transport=transport,
+            follow_redirects=False,
+            trust_env=False,
         )
         self._last: dict[str, float] = {}
         self._robots: dict[str, RobotFileParser] = {}
@@ -71,8 +78,7 @@ class Fetcher:
             time.sleep(pause)
         self._last[host] = time.monotonic()
 
-    def _get(self, url: str, max_bytes: int, types: tuple[str, ...] | None,
-             robots: bool) -> Page:
+    def _get(self, url: str, max_bytes: int, types: tuple[str, ...] | None, robots: bool) -> Page:
         for _ in range(MAX_REDIRECTS + 1):
             check_url(url, self.resolve)
             if robots and not self._allowed(url):

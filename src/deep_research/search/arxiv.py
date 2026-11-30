@@ -6,14 +6,19 @@ import httpx
 from . import Result, SearchError
 
 ATOM = "{http://www.w3.org/2005/Atom}"
-STOPWORDS = set("a an and are as at be by for from how in is it of on or that the to vs what "
-                "when which who why with does do can".split())
+STOPWORDS = set(
+    "a an and are as at be by for from how in is it of on or that the to vs what "
+    "when which who why with does do can".split()
+)
 _last = 0.0
 
 
 def build_query(query: str) -> str:
-    words = [w for w in "".join(c if c.isalnum() else " " for c in query.lower()).split()
-             if w not in STOPWORDS]
+    words = [
+        w
+        for w in "".join(c if c.isalnum() else " " for c in query.lower()).split()
+        if w not in STOPWORDS
+    ]
     return " AND ".join(f"all:{w}" for w in words[:5])
 
 
@@ -25,10 +30,15 @@ def parse(xml: str) -> list[Result]:
         summary = " ".join((entry.findtext(f"{ATOM}summary") or "").split())
         year = (entry.findtext(f"{ATOM}published") or "")[:4]
         if ident and summary:
-            results.append(Result(
-                title=f"{title} (arXiv, {year})", url=f"https://arxiv.org/pdf/{ident}",
-                snippet=summary[:300], source="arxiv", text=summary,
-            ))
+            results.append(
+                Result(
+                    title=f"{title} (arXiv, {year})",
+                    url=f"https://arxiv.org/pdf/{ident}",
+                    snippet=summary[:300],
+                    source="arxiv",
+                    text=summary,
+                )
+            )
     return results
 
 

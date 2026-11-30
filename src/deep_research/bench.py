@@ -20,13 +20,18 @@ def bench(name: str, extra_args: list[str]) -> dict:
     with LlamaServer(profile, cfg["server"]) as server:
         load = time.monotonic() - start
         used = before - available_gb()
-        llm = LLM(server.url, server.api_key, profile.get("thinking", False),
-                  cfg["server"]["read_timeout"])
-        llm.chat("You are concise.", f"{prompt}\n\nWrite about 200 words about rivers.",
-                 None, 400)
+        llm = LLM(
+            server.url,
+            server.api_key,
+            profile.get("thinking", False),
+            cfg["server"]["read_timeout"],
+        )
+        llm.chat("You are concise.", f"{prompt}\n\nWrite about 200 words about rivers.", None, 400)
         timings = llm.last_timings
     return {
-        "profile": name, "extra_args": " ".join(extra_args), "load_s": round(load),
+        "profile": name,
+        "extra_args": " ".join(extra_args),
+        "load_s": round(load),
         "memory_gb": round(used, 1),
         "prompt_tok_s": round(timings.get("prompt_per_second", 0), 1),
         "prompt_tokens": timings.get("prompt_n", 0),
