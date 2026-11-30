@@ -1,5 +1,7 @@
 # Local deep research
 
+[![CI](https://github.com/Joe-Heffer/AI-Deep-Research/actions/workflows/ci.yml/badge.svg)](https://github.com/Joe-Heffer/AI-Deep-Research/actions/workflows/ci.yml)
+
 Deep research that runs on your own machine, slowly, in the background. A local model plans
 the research, reads web pages and papers, collects quotes, writes a report and checks every
 claim against its sources. Jobs survive crashes and reboots.
