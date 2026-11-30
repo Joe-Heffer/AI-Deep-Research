@@ -80,6 +80,17 @@ uv run research eval-score
 uv run research eval-judge -p day     # does the model catch unsupported claims?
 ```
 
+## Develop
+
+```bash
+uv sync
+uv run pre-commit install                 # run the checks on each commit
+uv run pre-commit run --all-files         # lint, format and file checks
+uv run pytest                             # no network or model needed
+```
+
+CI runs the same checks and tests on pull requests and on pushes to `main`.
+
 ## Layout
 
 ```
